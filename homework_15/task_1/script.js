@@ -1,99 +1,84 @@
-// document.querySelector(".btn1").addEventListener("click", function () {
-//   const addUser = prompt("Додайте користувача у localStorage");
-//   // Зберігання значення 'John' під ключем 'username'
-//   localStorage.setItem("username", addUser);
-//   const username = localStorage.getItem("username");
-//   console.log("Додано користувача:", username); // Виводить 'Користувач: John'em('username', 'John');
-// });
+const STORAGE_KEY = "todos";
 
-// document.querySelector(".btn2").addEventListener("click", function () {
-//   // console.log("Користувач:", username); // Виводить 'Користувач: John'em('username', 'John');
-//   // Видалення значення, збереженого під ключем 'username'
-//   const username = localStorage.getItem("username");
-//   localStorage.removeItem("username");
-//   if (username !== null) {
-//     console.log("Видалено користувача :" + username); // Виводить 'Користувач: John'em('username', 'John');
+const form = document.querySelector(".js-form");
+const input = document.querySelector(".js-input");
+const todosWrapper = document.querySelector(".js-todos-wrapper");
 
-//     alert(`Видалено користувача ${username} з localStorage`);
-//   }
-// });
+let todos = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
 
-// document.querySelector(".btn2").addEventListener("click", function () {
-//   // console.log("Користувач:", username); // Виводить 'Користувач: John'em('username', 'John');
-//   // Видалення значення, збереженого під ключем 'username'
-//   const username = localStorage.getItem("username");
-//   localStorage.removeItem("username");
-//   if (username !== null) {
-//     console.log("Видалено користувача :" + username); // Виводить 'Користувач: John'em('username', 'John');
+function saveTodos() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+}
 
-//     alert(`Видалено користувача ${username} з localStorage`);
-//   }
-// });
+function renderTodos() {
+  todosWrapper.innerHTML = "";
 
-const cartList = document.querySelector(".cart-list");
+  todos.forEach((todo) => {
+    const li = document.createElement("li");
 
-document.addEventListener("click", function (event) {
-  if (event.target.classList.contains("btn")) {
-    const productCard = event.target.closest(".li");
-    const key = productCard.querySelector(".name").innerText;
+    li.className = todo.completed
+      ? "todo-item todo-item--checked"
+      : "todo-item";
 
-    if (localStorage.getItem(key)) {
-      addLocalStorage(key);
-      updateCartCounter(key);
-    } else {
-      localStorage.setItem(key, 1);
-      addProductToCart(key);
-    }
+    li.innerHTML = `
+            <input
+                type="checkbox"
+                ${todo.completed ? "checked" : ""}
+            >
+
+            <span class="todo-item__description">
+                ${todo.text}
+            </span>
+
+            <button class="todo-item__delete">
+                Видалити
+            </button>
+        `;
+
+    const checkbox = li.querySelector("input");
+
+    const deleteBtn = li.querySelector(".todo-item__delete");
+
+    checkbox.addEventListener("change", () => {
+      todo.completed = checkbox.checked;
+
+      saveTodos();
+
+      renderTodos();
+    });
+
+    deleteBtn.addEventListener("click", () => {
+      todos = todos.filter((item) => item.id !== todo.id);
+
+      saveTodos();
+
+      renderTodos();
+    });
+
+    todosWrapper.appendChild(li);
+  });
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const value = input.value.trim();
+
+  if (!value) {
+    return;
   }
 
-  if (event.target.classList.contains("delete")) {
-    const li = event.target.closest(".cart-item");
-    const key = li.dataset.product;
+  todos.push({
+    id: Date.now(),
+    text: value,
+    completed: false,
+  });
 
-    li.remove();
-    localStorage.removeItem(key);
-  }
+  saveTodos();
+
+  renderTodos();
+
+  input.value = "";
 });
-function addProductToCart(key, imgSrc) {
-  const li = document.createElement("li");
-  li.classList.add("cart-item");
-  li.dataset.product = key;
 
-  const img = document.createElement("img");
-  img.src = imgSrc;
-  img.alt = key;
-
-  const title = document.createElement("p");
-  title.textContent = key;
-
-  const span = document.createElement("span");
-  span.textContent = localStorage.getItem(key);
-
-  const delBtn = document.createElement("button");
-  delBtn.classList.add("delete");
-  delBtn.textContent = "🚫";
-
-  li.appendChild(img);
-  li.appendChild(title);
-  li.appendChild(span);
-  li.appendChild(delBtn);
-
-  cartList.appendChild(li);
-}
-function addLocalStorage(key) {
-  const counter = localStorage.getItem(key);
-  localStorage.setItem(key, Number(counter) + 1);
-}
-
-function updateCartCounter(key) {
-  const cartItem = document.querySelector(`[data-product="${key}"]`);
-  const imgSrc = productCard.querySelector(".img").src;
-
-  addProductToCart(key, imgSrc);
-  if (cartItem) {
-    const span = cartItem.querySelector("span");
-    span.textContent = localStorage.getItem(key);
-  }
-}
-console.log(([].something = 5));
-console.log(0 || (1 && 2) || 3);
+renderTodos();
