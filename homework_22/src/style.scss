@@ -1,0 +1,14 @@
+$primary-color: #0be69d;
+
+body {
+    background: #f4f4f4;
+}
+
+.todo-completed {
+    text-decoration: line-through;
+    color: gray;
+}
+
+.btn-success {
+    background-color: $primary-color;
+}
